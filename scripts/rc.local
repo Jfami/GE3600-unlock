@@ -1,0 +1,82 @@
+#!/bin/sh -e
+# GL-BE3600 Region Unlock - Persistent Script
+# Firmware: 4.8.1 (CN)
+# Runs on every boot to maintain unlock
+
+# WiFi and firmware settings
+uci set wireless.wifi0.country='US' 2>/dev/null
+uci set wireless.wifi1.country='US' 2>/dev/null
+uci set glconfig.general.region_lock='0' 2>/dev/null
+uci set glconfig.general.country='US' 2>/dev/null
+uci set uhttpd.defaults.country='US' 2>/dev/null
+uci commit wireless 2>/dev/null
+uci commit glconfig 2>/dev/null
+uci commit uhttpd 2>/dev/null
+
+# Override model and board_name to remove C2 variant
+echo 'GL.iNet BE3600, Inc. IPQ5332/AP-MI04.1' > /tmp/sysinfo/model
+echo 'qcom,ipq5332-ap-mi04.1' > /tmp/sysinfo/board_name
+
+# Patch board.json to remove C2 variant
+sed -i 's/-c2//g' /etc/board.json
+sed -i 's/-C2//g' /etc/board.json
+
+# Create JavaScript override for web UI
+cat > /www/country-override.js << 'EOFJS'
+// Aggressive country_code override - runs before app.js
+(function() {
+    // Override XMLHttpRequest
+    const originalOpen = XMLHttpRequest.prototype.open;
+    const originalSend = XMLHttpRequest.prototype.send;
+    
+    XMLHttpRequest.prototype.open = function(method, url, ...args) {
+        this._url = url;
+        return originalOpen.apply(this, [method, url, ...args]);
+    };
+    
+    XMLHttpRequest.prototype.send = function(...args) {
+        this.addEventListener('load', function() {
+            if (this.responseText && this.responseText.includes('country_code')) {
+                Object.defineProperty(this, 'responseText', {
+                    writable: true,
+                    value: this.responseText.replace(/"country_code":"CN"/g, '"country_code":"US"')
+                });
+                Object.defineProperty(this, 'response', {
+                    writable: true,
+                    value: this.responseText
+                });
+            }
+        });
+        return originalSend.apply(this, args);
+    };
+    
+    // Override fetch
+    const originalFetch = window.fetch;
+    window.fetch = function(...args) {
+        return originalFetch.apply(this, args).then(response => {
+            const clonedResponse = response.clone();
+            return clonedResponse.text().then(text => {
+                if (text.includes('country_code')) {
+                    const modifiedText = text.replace(/"country_code":"CN"/g, '"country_code":"US"');
+                    return new Response(modifiedText, {
+                        status: response.status,
+                        statusText: response.statusText,
+                        headers: response.headers
+                    });
+                }
+                return response;
+            });
+        });
+    };
+    
+    console.log('✓ Aggressive country code override active');
+})();
+EOFJS
+
+# Patch HTML to load override before app.js
+cat > /www/gl_home.html << 'EOFHTML'
+<!DOCTYPE html><html lang=""><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate"><meta http-equiv="pragma" content="no-cache"><meta http-equiv="expires" content="0"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no"><title>Admin Panel</title><script src="/country-override.js"></script><link href="/js/app.73f13df2.js" rel="preload" as="script"></head><body><noscript><strong>We're sorry but gl-ui doesn't work properly without JavaScript enabled. Please enable it to continue.</strong></noscript><div id="app"></div><script src="/js/app.73f13df2.js"></script></body></html>
+EOFHTML
+
+wifi reload 2>/dev/null
+exit 0
