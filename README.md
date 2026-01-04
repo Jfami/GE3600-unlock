@@ -1,38 +1,46 @@
 # GL-BE3600 Region Unlock & VPN Stability Fixes
 
+![Firmware](https://img.shields.io/badge/Firmware-4.8.1%20(CN)-blue?style=for-the-badge)
+![Model](https://img.shields.io/badge/Model-GL--BE3600%20(C2)-orange?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Stable%20%26%20Tested-success?style=for-the-badge)
+![Architecture](https://img.shields.io/badge/Arch-IPQ5332-lightgrey?style=for-the-badge)
+
 Complete region unlock solution for GL-BE3600 router to enable VPN features and ensure stable VPN connections.
 
 ---
 
-## Firmware Compatibility
+## 📋 Firmware Compatibility
 
-**Tested and Working On:**
-- **Model**: GL-BE3600 (GL.iNet BE3600, Inc. IPQ5332/AP-MI04.1-C2)
-- **Firmware Version**: 4.8.1 (CN firmware)
-- **Architecture**: IPQ5332/AP-MI04.1
-- **Hardware Variant**: C2 (China market)
+| Component | Value |
+|-----------|-------|
+| **Model** | GL-BE3600 (GL.iNet BE3600, Inc. IPQ5332/AP-MI04.1-C2) |
+| **Firmware Version** | 4.8.1 (CN firmware) |
+| **Architecture** | IPQ5332/AP-MI04.1 |
+| **Hardware Variant** | C2 (China market) |
+| **Status** | ✅ Stable and Tested |
+| **Last Updated** | January 4, 2026 |
 
-**Note**: These fixes are specifically for CN firmware 4.8.1. May work on other 4.x versions but untested.
+> **⚠️ Important**: These fixes are specifically for CN firmware 4.8.1. May work on other 4.x versions but untested.
 
 ---
 
-## What This Unlocks
+## ✨ What This Unlocks
 
-### Region Unlock
-- ✅ WiFi Region: CN → US
-- ✅ WiFi Channels: Full US range (2.4GHz: 1-11, 5GHz: 36-165)
-- ✅ Firmware Region Lock: Disabled
-- ✅ VPN Features: Visible in admin panel (OpenVPN, WireGuard)
-- ✅ Model Override: Removes C2 variant identifier
+### 🌍 Region Unlock
+- ✅ **WiFi Region**: CN → US
+- ✅ **WiFi Channels**: Full US range (2.4GHz: 1-11, 5GHz: 36-165)
+- ✅ **Firmware Region Lock**: Disabled
+- ✅ **VPN Features**: Visible in admin panel (OpenVPN, WireGuard)
+- ✅ **Model Override**: Removes C2 variant identifier
 
-### VPN Stability
-- ✅ OpenVPN DCO: Disabled (prevents kernel crashes)
-- ✅ Connection Stability: Fixes disconnect issues
-- ✅ Routing: Proper VPN traffic routing
+### 🔒 VPN Stability
+- ✅ **OpenVPN DCO**: Disabled (prevents kernel crashes)
+- ✅ **Connection Stability**: Fixes disconnect issues
+- ✅ **Routing**: Proper VPN traffic routing
 
-### Persistence
-- ✅ Survives Reboots: All changes persist via `/etc/rc.local`
-- ✅ Auto-applies: Settings reapplied on every boot
+### 💾 Persistence
+- ✅ **Survives Reboots**: All changes persist via `/etc/rc.local`
+- ✅ **Auto-applies**: Settings reapplied on every boot
 
 ---
 
@@ -57,26 +65,32 @@ GE3600/
 
 ---
 
-## Quick Start
+## 🚀 Quick Start
 
 ### Prerequisites
 - GL-BE3600 router with CN firmware 4.8.1
 - SSH access to router (default: `root@192.168.8.1`)
-- Router password: (your admin password)
+- `sshpass` installed (`brew install sshpass` on macOS)
 
 ### One-Command Deployment
 
 ```bash
-# From this repository directory
-./scripts/deploy.sh
+# Clone repository
+git clone https://github.com/YOUR_USERNAME/GE3600-unlock.git
+cd GE3600-unlock
+
+# Deploy unlock (replace with your router IP and password)
+./scripts/deploy.sh 192.168.8.1 YOUR_PASSWORD
 ```
 
-This will:
-1. SSH into the router
-2. Apply all unlock patches
-3. Configure VPN stability fixes
-4. Restart necessary services
-5. Verify the unlock
+**That's it!** The router will be unlocked in ~2 minutes.
+
+### What It Does
+1. ✅ SSH into the router
+2. ✅ Apply all unlock patches
+3. ✅ Configure VPN stability fixes
+4. ✅ Restart necessary services
+5. ✅ Verify the unlock
 
 ---
 
